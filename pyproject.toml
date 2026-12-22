@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "msn-memories"
+description = "用本機 LLM 讀完你的 MSN 對話紀錄，整理成可以翻的時間軸"
+readme = "README.md"
+requires-python = ">=3.9"
+dynamic = ["version"]
+dependencies = []
+
+[project.scripts]
+msn-memories = "msn_memories.cli:main"
+
+[tool.setuptools]
+packages = ["msn_memories"]
+
+[tool.setuptools.package-data]
+msn_memories = ["dashboard.html"]
+
+[tool.setuptools.dynamic]
+version = {attr = "msn_memories.__version__"}

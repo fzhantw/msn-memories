@@ -1,0 +1,18 @@
+# 對話紀錄和分析結果都是個資，永遠不進 git
+*.xml
+*.xsl
+*.db
+*.db-*
+*.sqlite*
+data/
+full_data/
+test_data/
+demo-output/
+msn_eval_result.json
+
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
+.DS_Store

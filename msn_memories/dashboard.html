@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSN 回憶</title>
+<style nonce="{{nonce}}">
+:root { color-scheme: light dark;
+  --page: light-dark(#f6f6f4, #111); --surface: light-dark(#fff, #191919);
+  --text: light-dark(#191919, #efefef); --muted: light-dark(#666, #9c9c9c);
+  --line: light-dark(#e3e3df, #303030); --accent: light-dark(#257de0, #338ced);
+  --wash: light-dark(#eaf2fd, #1c2a3b); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.6 system-ui, "PingFang TC", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 80px; }
+main.reading { padding-bottom: 12px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 20px; }
+h1 { font-size: 24px; margin: 0; }
+h2 { font-size: 16px; margin: 0 0 4px; }
+.muted { color: var(--muted); font-size: 13px; }
+.filters { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end;
+  padding: 12px 0; background: var(--page); border-bottom: 1px solid var(--line); margin: 8px 0 16px; }
+.filters label { display: grid; gap: 2px; font-size: 12px; color: var(--muted); }
+select, button, input { font: inherit; font-size: 14px; color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
+select { max-width: 210px; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button[aria-pressed=true] { background: var(--wash); border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; margin-bottom: 24px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+svg { display: block; width: 100%; margin-top: 8px; }
+svg text { fill: var(--muted); font-size: 12px; }
+svg .name { fill: var(--text); font-size: 13px; }
+svg .bar { fill: var(--accent); }
+svg .base { stroke: var(--line); }
+svg .hit { fill: transparent; cursor: pointer; }
+svg .hit:hover, svg .hit:focus { fill: var(--accent); fill-opacity: .12; outline: none; }
+.person { display: grid; grid-template-columns: 9em 1fr 4em; gap: 10px; align-items: center; width: 100%;
+  border-color: transparent; background: none; padding: 3px 6px; text-align: left; }
+.person span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.person span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.track { height: 14px; }
+.track i { display: block; height: 100%; min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
+.bar-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+h3 { font-size: 14px; margin: 22px 0 8px; color: var(--muted); }
+.event { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
+.event.big { border-left: 4px solid var(--accent); }
+.event strong { font-size: 16px; overflow-wrap: anywhere; }
+.event p { margin: 2px 0 6px; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.actions button { font-size: 13px; padding: 2px 10px; }
+.talk { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; max-height: 420px; overflow: auto; }
+.talk div { display: grid; grid-template-columns: 3em 6em 1fr; gap: 8px; padding: 2px 6px; font-size: 14px; }
+.talk div.cited { background: var(--wash); border-radius: 4px; }
+.talk a { display: inline-block; margin: 8px 6px; color: var(--accent); }
+.talk span { overflow-wrap: anywhere; white-space: pre-wrap; }
+.talk span:nth-child(-n+2) { color: var(--muted); }
+nav { display: flex; gap: 6px; }
+nav a { color: var(--text); text-decoration: none; padding: 4px 14px; border-radius: 6px; border: 1px solid transparent; }
+nav a[aria-current] { background: var(--wash); border-color: var(--accent); }
+.chat { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 16px; height: calc(100vh - 88px); min-height: 420px; margin-top: 12px; }
+.chat > * { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-height: 0; }
+.friends { display: flex; flex-direction: column; padding: 10px; gap: 8px; }
+.friends > div { overflow: auto; }
+.friends button { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; background: none; border-color: transparent; padding: 5px 8px; }
+.friends button[aria-pressed=true] { background: var(--wash); border-color: var(--accent); }
+.friends button span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reader { display: flex; flex-direction: column; }
+.reader-top { padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.reader-top h2 { overflow-wrap: anywhere; }
+.reader-top input { width: 11em; }
+.pages { flex: 1; overflow: auto; padding: 0 16px 40px; position: relative; }
+.day { content-visibility: auto; contain-intrinsic-size: auto 500px; padding-bottom: 8px; }
+.day > h3 { text-align: center; margin: 18px 0 10px; }
+.msg { display: flex; align-items: flex-end; gap: 6px; margin: 3px 0; }
+.msg.me { flex-direction: row-reverse; }
+.msg p { margin: 0; padding: 5px 12px; border-radius: 14px; max-width: 72%; background: var(--page); white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.me p { background: var(--wash); }
+.msg.found p { outline: 2px solid var(--accent); }
+.msg.spam { opacity: .45; }
+.msg time { font-size: 11px; color: var(--muted); }
+.who { font-size: 12px; color: var(--muted); margin: 8px 0 0 4px; }
+.note { text-align: center; font-size: 12px; color: var(--muted); margin: 8px 0; overflow-wrap: anywhere; }
+.pause { border: 0; border-top: 1px dashed var(--line); margin: 14px 20%; }
+.memo { display: block; white-space: pre-line; margin: 10px auto; max-width: 90%; font-size: 13px; background: var(--surface); border-color: var(--accent); overflow-wrap: anywhere; }
+#tip { position: fixed; z-index: 5; pointer-events: none; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 5px 10px; font-size: 13px; box-shadow: 0 2px 10px #0003; }
+#error { background: var(--surface); border: 1px solid var(--line); padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+@media (max-width: 760px) { .chat { grid-template-columns: minmax(0, 1fr); grid-template-rows: 170px minmax(0, 1fr); height: 92vh; } .columns { grid-template-columns: minmax(0, 1fr); } .filters { position: static; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <header><h1>MSN 回憶</h1><nav><a href="#/" id="nav-home">時間軸</a><a href="#/chat" id="nav-chat">對話</a></nav><span id="progress" class="muted"></span></header>
+  <div id="error" role="alert" hidden></div>
+  <div id="home">
+  <div class="filters">
+    <label>學期<select id="term"></select></label>
+    <label>從<select id="from"></select></label>
+    <label>到<select id="to"></select></label>
+    <label>人<select id="person"></select></label>
+    <label>狀態<select id="state"></select></label>
+    <label>重要程度<select id="importance"><option value="">全部</option><option>重要</option><option>日常</option></select></label>
+    <label>主角<select id="subject"><option value="">全部</option><option>我</option><option>對方</option><option>第三人</option></select></label>
+    <label id="run-label">模型<select id="run"></select></label>
+    <button id="reset">清除篩選</button>
+  </div>
+  <div class="columns">
+    <section class="panel"><h2>每個月發生的事</h2>
+      <div class="muted">點一格可以只看那個月的那種狀態。一件事有兩種狀態時，兩列都會算。</div><div id="chart"></div></section>
+    <section class="panel"><h2>最常聊天的人</h2>
+      <div class="muted">一對一訊息數，不受狀態、重要程度和主角影響。</div><div id="people"></div></section>
+  </div>
+  <section>
+    <div class="bar-row"><h2 id="count"></h2>
+      <span class="actions"><button id="open-chat" hidden>看完整對話</button><button id="rename" hidden>改這個人的名字</button>
+      <button id="sample" aria-pressed="false">隨機抽 30 件檢查</button></span></div>
+    <div id="score" class="muted"></div>
+    <div id="list"></div><button id="more" hidden>再顯示 100 件</button>
+  </section>
+  </div>
+  <div id="chat" class="chat" hidden>
+    <section class="friends"><input id="friend-search" type="search" placeholder="找人" aria-label="找人"><div id="friends"></div></section>
+    <section class="reader">
+      <div class="reader-top"><h2 id="chat-name">選一個人，開始翻對話</h2>
+        <div id="chat-info" class="muted"></div>
+        <div id="chat-tools" class="actions" hidden>
+          <select id="jump" aria-label="跳到月份"></select>
+          <button id="lucky">隨機翻一天</button>
+          <input id="find" type="search" placeholder="搜尋對話" aria-label="搜尋對話">
+          <button id="find-prev" aria-label="上一個">↑</button><button id="find-next" aria-label="下一個">↓</button>
+          <span id="find-count" class="muted" role="status"></span></div></div>
+      <div id="pages" class="pages" tabindex="0"></div>
+    </section>
+  </div>
+</main>
+<div id="tip" hidden></div>
+<script nonce="{{nonce}}">
+"use strict";
+const $ = id => document.getElementById(id);
+const renameButton = $("rename");
+const FILTERS = ["from", "to", "person", "state", "importance", "subject"];
+let chat = {}, renameForm, data, months = [], names = new Map(), shown = 100, sampling = false;
+
+// 暱稱和對話都是別人寫的文字，一律用 textContent 放進畫面。
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+function svg(tag, attrs, text) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+async function api(path, body) {
+  const response = await fetch(path, body && {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error);
+  return result;
+}
+function guard(action) {
+  return async (...args) => {
+    try { await action(...args); $("error").hidden = true; }
+    catch (e) { $("error").textContent = "沒有成功：" + (e instanceof TypeError ? "連不到程式，請確認終端機裡的 msn-memories 還在執行" : e.message); $("error").hidden = false; }
+  };
+}
+const monthLabel = m => `${m.slice(0, 4)} 年 ${+m.slice(5)} 月`;
+function termOf(m) {
+  const year = +m.slice(0, 4), month = +m.slice(5), first = month >= 8 || month === 1;
+  const start = month >= 8 ? year : year - 1;
+  return `${start - 1911} 學年${first ? "上" : "下"}學期`;
+}
+function fill(select, options, keep) {
+  const old = select.value;
+  select.replaceChildren(...options.map(([value, text]) => el("option", {value, textContent: text})));
+  if (keep && options.some(o => String(o[0]) === old)) select.value = old;
+}
+function allMonths() {
+  const seen = [...data.messages.map(m => m.month), ...data.events.map(e => e.start.slice(0, 7))].sort();
+  const result = [];
+  for (let m = seen[0]; m && m <= seen.at(-1);) {
+    result.push(m);
+    const [y, n] = m.split("-").map(Number);
+    m = n === 12 ? `${y + 1}-01` : `${y}-${String(n + 1).padStart(2, "0")}`;
+  }
+  return result;
+}
+function setup(keep) {
+  names = new Map(data.contacts.map(c => [c.id, c.name || `聯絡人 ${c.id}`]));
+  months = allMonths();
+  const options = months.map(m => [m, monthLabel(m)]);
+  fill($("from"), options, keep);
+  fill($("to"), options, keep);
+  if (!keep) $("to").value = months.at(-1) || "";
+  fill($("term"), [["", "自訂"], ["all", "全部"], ...[...new Set(months.map(termOf))].map(t => [t, t])], keep);
+  if (!keep) $("term").value = "all";
+  fill($("person"), [["", "全部"], ...[...names].sort((a, b) => a[1].localeCompare(b[1], "zh-Hant"))], keep);
+  fill($("state"), [["", "全部"], ...data.states.map(s => [s, s])], keep);
+  fill($("run"), data.runs.map(r => [r.id, `${r.model}（第 ${r.prompt_version} 版提示詞）`]));
+  $("run").value = data.run;
+  $("run-label").hidden = data.runs.length < 2;
+}
+function filtered(skipState) {
+  const f = Object.fromEntries(FILTERS.map(k => [k, $(k).value]));
+  return data.events.filter(e => {
+    const m = e.start.slice(0, 7);
+    return m >= f.from && m <= f.to && (!f.person || e.contact_id === +f.person)
+      && (skipState || !f.state || e.states.includes(f.state))
+      && (!f.importance || e.importance === f.importance) && (!f.subject || e.subject === f.subject);
+  });
+}
+function tip(event, text) {
+  $("tip").hidden = !text;
+  if (!text) return;
+  $("tip").textContent = text;
+  const box = event.target.getBoundingClientRect();
+  $("tip").style.left = Math.min(box.left, innerWidth - $("tip").offsetWidth - 8) + "px";
+  $("tip").style.top = Math.max(4, box.top - $("tip").offsetHeight - 6) + "px";
+}
+function drawChart() {
+  const range = months.filter(m => m >= $("from").value && m <= $("to").value);
+  const counts = {};
+  let top = 1;
+  for (const e of filtered(true)) for (const s of e.states) {
+    const key = s + e.start.slice(0, 7);
+    top = Math.max(top, counts[key] = (counts[key] || 0) + 1);
+  }
+  const width = 640, left = 76, lane = 46, step = (width - left) / Math.max(range.length, 1);
+  const bar = Math.min(step - 2, 24), height = data.states.length * lane + 24;
+  const root = svg("svg", {viewBox: `0 0 ${width} ${height}`, role: "group", "aria-label": "每個月各狀態的事件數"});
+  data.states.forEach((state, row) => {
+    const base = (row + 1) * lane;
+    root.append(svg("text", {x: 0, y: base - 8, class: "name"}, state), svg("line", {x1: left, x2: width, y1: base, y2: base, class: "base"}));
+    range.forEach((m, i) => {
+      const n = counts[state + m] || 0, x = left + i * step;
+      if (!n) return;
+      const h = Math.max(3, n / top * (lane - 16)), bx = x + (step - bar) / 2, r = Math.min(4, h, bar / 2);
+      root.append(svg("path", {class: "bar", d: `M${bx} ${base}v${r - h}q0 ${-r} ${r} ${-r}h${bar - 2 * r}q${r} 0 ${r} ${r}v${h - r}z`}));
+      const label = `${monthLabel(m)}　${state}：${n} 件`;
+      const hit = svg("rect", {x, y: base - lane + 2, width: step, height: lane - 2, class: "hit", tabindex: 0, role: "button", "aria-label": label});
+      const pick = () => { $("from").value = $("to").value = m; $("term").value = ""; $("state").value = state; tip(); render(); };
+      hit.addEventListener("click", pick);
+      hit.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      for (const name of ["pointerenter", "focus"]) hit.addEventListener(name, e => tip(e, label));
+      for (const name of ["pointerleave", "blur"]) hit.addEventListener(name, () => tip());
+      root.append(hit);
+    });
+  });
+  const every = Math.ceil(range.length * 34 / (width - left));
+  range.forEach((m, i) => {
+    if (i % every) return;
+    const text = i === 0 || m.endsWith("-01") || (every > 1 && range[i - every].slice(0, 4) !== m.slice(0, 4)) ? `${m.slice(2, 4)}/${+m.slice(5)}` : `${+m.slice(5)}月`;
+    root.append(svg("text", {x: left + (i + .5) * step, y: height - 6, "text-anchor": "middle"}, text));
+  });
+  $("chart").replaceChildren(root);
+}
+function drawPeople() {
+  const totals = new Map();
+  for (const m of data.messages) if (m.month >= $("from").value && m.month <= $("to").value)
+    totals.set(m.contact_id, (totals.get(m.contact_id) || 0) + m.count);
+  const ranked = [...totals].sort((a, b) => b[1] - a[1]);
+  let list = ranked.slice(0, 12);
+  const chosen = +$("person").value;
+  if (chosen && !list.some(p => p[0] === chosen)) list.push([chosen, totals.get(chosen) || 0]);
+  $("people").replaceChildren(...list.map(([id, n]) => {
+    const fillBar = el("i");
+    fillBar.style.width = n / (ranked[0]?.[1] || 1) * 100 + "%";
+    const button = el("button", {className: "person", title: names.get(id)},
+      el("span", {textContent: names.get(id)}), el("span", {className: "track"}, fillBar), el("span", {textContent: n.toLocaleString()}));
+    button.setAttribute("aria-pressed", id === chosen);
+    button.addEventListener("click", () => { $("person").value = id === chosen ? "" : id; render(); });
+    return button;
+  }));
+  if (!list.length) $("people").append(el("p", {className: "muted", textContent: "這段時間沒有一對一對話。"}));
+}
+async function toggleTalk(card, button, event) {
+  const open = card.querySelector(".talk");
+  if (open) { open.remove(); button.textContent = "看原文"; return; }
+  const messages = await api(`/api/conversation?event=${event.id}`);
+  if (card.querySelector(".talk")) return;
+  const talk = el("div", {className: "talk", tabIndex: 0});
+  for (const m of messages) {
+    const who = m.direction === "me" ? "我" : m.direction === "unknown" ? "不確定" : m.is_group ? m.sender || "不明" : "對方";
+    talk.append(el("div", {className: m.cited ? "cited" : ""},
+      el("span", {textContent: m.local.slice(11, 16)}), el("span", {textContent: who}), el("span", {textContent: m.text})));
+  }
+  talk.append(el("a", {href: `#/chat/${event.contact_id}/${messages.find(m => m.cited).id}`, textContent: "在完整對話裡看前後文"}));
+  card.append(talk);
+  button.textContent = "收起原文";
+  const cited = talk.querySelector(".cited");
+  if (cited) talk.scrollTop = cited.offsetTop - talk.offsetTop - 40;
+}
+function eventCard(e) {
+  const facts = [e.start.slice(0, 16), names.get(e.contact_id), e.states.join("、"), `主角：${e.subject}`, e.progress];
+  if (e.certainty === "推測") facts.push("模型推測");
+  if (e.people.length) facts.push("提到：" + e.people.join("、"));
+  const talk = el("button", {textContent: "看原文"});
+  const card = el("article", {className: "event" + (e.importance === "重要" ? " big" : "")});
+  talk.addEventListener("click", guard(() => toggleTalk(card, talk, e)));
+  const votes = [["ok", "✓ 對"], ["wrong", "✗ 錯"]].map(([value, text]) => {
+    const button = el("button", {textContent: text});
+    button.addEventListener("click", guard(async () => {
+      const verdict = e.verdict === value ? null : value;
+      await api("/api/review", {id: e.id, verdict});
+      e.verdict = verdict;
+      paint();
+      drawScore();
+    }));
+    return [value, button];
+  });
+  const paint = () => votes.forEach(([value, b]) => b.setAttribute("aria-pressed", e.verdict === value));
+  paint();
+  card.append(el("strong", {textContent: e.title}), el("p", {textContent: e.summary}),
+    el("p", {className: "muted", textContent: (e.importance === "重要" ? "重要・" : "") + facts.join("・")}),
+    el("div", {className: "actions"}, talk, ...votes.map(v => v[1])));
+  return card;
+}
+// 用固定的雜湊抽樣，重新整理後抽到的還是同一批。
+const shuffleKey = id => Math.imul(id ^ 0x9e3779b9, 0x85ebca6b) >>> 7;
+function visible() {
+  const events = filtered();
+  if (!sampling) return events;
+  return events.sort((a, b) => shuffleKey(a.id) - shuffleKey(b.id)).slice(0, 30).sort((a, b) => a.start < b.start ? -1 : 1);
+}
+function drawScore() {
+  const events = visible(), done = events.filter(e => e.verdict), ok = done.filter(e => e.verdict === "ok").length;
+  $("score").textContent = done.length ? `目前列出的事已檢查 ${done.length} 件，${ok} 件正確（${Math.round(ok / done.length * 100)}%）。`
+    : "可以對照原文標「對」或「錯」，這裡會算出模型的正確率。";
+}
+function drawList() {
+  const events = visible(), nodes = [];
+  let month;
+  for (const e of events.slice(0, shown)) {
+    if (e.start.slice(0, 7) !== month) nodes.push(el("h3", {textContent: monthLabel(month = e.start.slice(0, 7))}));
+    nodes.push(eventCard(e));
+  }
+  $("list").replaceChildren(...nodes);
+  $("count").textContent = sampling ? `隨機抽出的 ${events.length} 件事` : `${events.length} 件事`;
+  $("more").hidden = events.length <= shown;
+  if (!events.length) $("list").append(el("p", {className: "muted", textContent: data.events.length ? "沒有符合篩選的事。" : "還沒有分析結果，請先執行 msn-memories analyze。"}));
+  drawScore();
+}
+function render() {
+  shown = 100;
+  const run = data.runs.find(r => r.id === data.run);
+  $("progress").textContent = run ? `已分析 ${Math.min(run.done, data.segments)} / ${data.segments} 段對話` : "";
+  renameForm?.replaceWith(renameButton);
+  renameForm = null;
+  renameButton.hidden = $("open-chat").hidden = !$("person").value;
+  $("sample").setAttribute("aria-pressed", sampling);
+  drawChart();
+  drawPeople();
+  drawList();
+}
+async function load(run, keep) {
+  data = await api("/api/data" + (run ? `?run=${run}` : ""));
+  setup(keep);
+  render();
+}
+for (const id of FILTERS) $(id).addEventListener("change", () => {
+  if (id === "from" || id === "to") {
+    $("term").value = "";
+    if ($("from").value > $("to").value) $(id === "from" ? "to" : "from").value = $(id).value;
+  }
+  render();
+});
+$("term").addEventListener("change", () => {
+  const term = $("term").value;
+  if (!term) return;
+  const range = term === "all" ? months : months.filter(m => termOf(m) === term);
+  $("from").value = range[0];
+  $("to").value = range.at(-1);
+  render();
+});
+$("run").addEventListener("change", guard(() => load($("run").value, true)));
+$("reset").addEventListener("click", () => {
+  for (const id of ["person", "state", "importance", "subject"]) $(id).value = "";
+  $("term").value = "all"; $("from").value = months[0] || ""; $("to").value = months.at(-1) || "";
+  sampling = false;
+  render();
+});
+$("more").addEventListener("click", () => { shown += 100; drawList(); });
+$("sample").addEventListener("click", () => { sampling = !sampling; render(); });
+renameButton.addEventListener("click", () => {
+  const id = +$("person").value, contact = data.contacts.find(c => c.id === id);
+  const input = el("input", {value: names.get(id), maxLength: 100});
+  input.setAttribute("aria-label", "新的名字");
+  const save = el("button", {textContent: "儲存"}), cancel = el("button", {textContent: "取消"});
+  renameForm = el("span", {className: "actions"}, el("span", {className: "muted", textContent: contact.account}), input, save, cancel);
+  const submit = guard(async () => {
+    await api("/api/contact", {id, name: input.value});
+    await load(data.run, true);
+  });
+  save.addEventListener("click", submit);
+  input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) submit(); });
+  cancel.addEventListener("click", render);
+  renameButton.replaceWith(renameForm);
+  input.select();
+});
+$("open-chat").addEventListener("click", () => { location.hash = `#/chat/${$("person").value}`; });
+
+// ---- 完整對話 ----
+const dayLabel = d => `${monthLabel(d.slice(0, 7))} ${+d.slice(8)} 日（${"日一二三四五六"[new Date(d + "T12:00").getDay()]}）`;
+function scrollToNode(node, block = "center") {
+  // 畫面外的日期還沒算高度，先捲過去，再逐格校正。
+  const pages = $("pages"), move = () => {
+    const space = block === "center" ? (pages.clientHeight - node.offsetHeight) / 2 : 0;
+    pages.scrollTop += node.getBoundingClientRect().top - pages.getBoundingClientRect().top - space;
+    if (frames--) requestAnimationFrame(move);
+  };
+  let frames = 8;
+  move();
+}
+function drawFriends() {
+  const totals = new Map();
+  for (const m of data.messages) totals.set(m.contact_id, (totals.get(m.contact_id) || 0) + m.count);
+  const word = $("friend-search").value.trim().toLowerCase();
+  const list = data.contacts.filter(c => (names.get(c.id) + c.account).toLowerCase().includes(word))
+    .sort((a, b) => (totals.get(b.id) || 0) - (totals.get(a.id) || 0));
+  $("friends").replaceChildren(...list.map(c => {
+    const button = el("button", {title: `${names.get(c.id)}\n${c.account}`}, el("span", {textContent: names.get(c.id)}),
+      el("span", {className: "muted", textContent: (totals.get(c.id) || 0).toLocaleString()}));
+    button.setAttribute("aria-pressed", c.id === chat.id);
+    button.addEventListener("click", () => { location.hash = `#/chat/${c.id}`; });
+    return button;
+  }));
+}
+function drawPages(messages, events) {
+  const memos = new Map(), byId = new Map(data.events.map(e => [e.id, e])), nick = {};
+  for (const e of events) if (byId.has(e.id)) memos.set(e.message, [...memos.get(e.message) || [], byId.get(e.id)]);
+  chat.nodes = new Map();
+  chat.days = [];
+  let day, box, last = {};
+  for (const m of messages) {
+    if (m.local.slice(0, 10) !== day) {
+      day = m.local.slice(0, 10);
+      box = el("section", {className: "day"}, el("h3", {textContent: dayLabel(day)}));
+      chat.days.push([day, box]);
+      last = {};
+    } else if (last.time && Date.parse(m.local.replace(" ", "T")) - last.time > 3600e3) box.append(el("hr", {className: "pause"}));
+    if (m.kind !== "Message") {
+      if (m.text) box.append(el("div", {className: "note", textContent: m.text}));
+      continue;
+    }
+    if (!m.is_group && m.sender && m.direction !== "unknown") {
+      if (nick[m.direction] !== m.sender) box.append(el("div", {className: "note",
+        textContent: `${m.direction === "me" ? "我" : "對方"}${nick[m.direction] ? "把暱稱改成" : "當時的暱稱"}：${m.sender}`}));
+      nick[m.direction] = m.sender;
+    }
+    if (m.is_group && !last.is_group) box.append(el("div", {className: "note", textContent: "多人對話"}));
+    for (const e of memos.get(m.id) || []) {
+      const memo = el("button", {className: "memo", textContent: `${e.importance === "重要" ? "★ " : ""}${e.title}（${e.states.join("、")}）`, title: e.summary});
+      memo.addEventListener("click", () => { memo.replaceChildren(memo.dataset.open ? memo.dataset.title : `${memo.dataset.title}\n${e.summary}`); memo.dataset.open = memo.dataset.open ? "" : "1"; });
+      memo.dataset.title = memo.textContent;
+      box.append(memo);
+    }
+    const who = m.direction === "unknown" ? "不確定是誰說的" : m.is_group && m.direction !== "me" ? m.sender || "不明" : "";
+    if (who && (who !== last.who || !last.is_group)) box.append(el("div", {className: "who", textContent: who}));
+    const row = el("div", {className: `msg${m.direction === "me" ? " me" : ""}${m.spam ? " spam" : ""}`},
+      el("p", {textContent: m.text}), el("time", {textContent: m.local.slice(11, 16)}));
+    if (m.spam) row.title = "可能是中毒帳號發的垃圾訊息";
+    chat.nodes.set(m.id, row);
+    box.append(row);
+    last = {time: Date.parse(m.local.replace(" ", "T")), is_group: m.is_group, who};
+  }
+  $("pages").replaceChildren(...chat.days.map(d => d[1]));
+}
+async function openChat(id, messageId) {
+  if (chat.id !== id || chat.run !== data.run) {
+    const result = await api(`/api/chat?contact=${id}` + (data.run ? `&run=${data.run}` : ""));
+    if (route().id !== id) return;
+    chat = {id, run: data.run, messages: result.messages.filter(m => m.kind === "Message")};
+    drawPages(result.messages, result.events);
+    const list = chat.messages;
+    $("chat-info").textContent = list.length ? `${list[0].local.slice(0, 10)} 到 ${list.at(-1).local.slice(0, 10)}，${chat.days.length} 天，${list.length.toLocaleString()} 則訊息` : "沒有訊息";
+    fill($("jump"), [["", "跳到月份"], ...[...new Set(chat.days.map(d => d[0].slice(0, 7)))].map(m => [m, monthLabel(m)])]);
+    $("find").value = "";
+    find();
+    $("pages").scrollTop = 0;
+  }
+  if ($("friend-search").value && document.activeElement?.closest("#friends") === null) $("friend-search").value = "";
+  $("chat-name").textContent = names.get(id) || "找不到這個人";
+  $("chat-tools").hidden = !chat.messages.length;
+  drawFriends();
+  const target = chat.nodes.get(messageId);
+  if (target) { mark(target); scrollToNode(target); }
+}
+function mark(node) {
+  $("pages").querySelector(".found")?.classList.remove("found");
+  node?.classList.add("found");
+}
+function find() {
+  const word = $("find").value.trim().toLowerCase();
+  chat.hits = word ? chat.messages.filter(m => m.text.toLowerCase().includes(word)).map(m => m.id) : [];
+  chat.at = -1;
+  mark();
+  $("find-count").textContent = "";
+  if (word) step(1);
+}
+function step(by) {
+  const n = chat.hits.length;
+  if (!n) { $("find-count").textContent = $("find").value.trim() ? "找不到" : ""; return; }
+  chat.at = (chat.at + by + n) % n;
+  $("find-count").textContent = `${chat.at + 1} / ${n}`;
+  const node = chat.nodes.get(chat.hits[chat.at]);
+  mark(node);
+  scrollToNode(node);
+}
+$("friend-search").addEventListener("input", drawFriends);
+$("find").addEventListener("input", find);
+$("find").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) step(e.shiftKey ? -1 : 1); });
+$("find-prev").addEventListener("click", () => step(-1));
+$("find-next").addEventListener("click", () => step(1));
+$("jump").addEventListener("change", () => {
+  const day = chat.days.find(d => d[0].startsWith($("jump").value));
+  if ($("jump").value && day) scrollToNode(day[1], "start");
+  $("jump").value = "";
+});
+$("lucky").addEventListener("click", () => scrollToNode(chat.days[Math.floor(Math.random() * chat.days.length)][1], "start"));
+
+function route() {
+  const [, page, id, message] = location.hash.split("/");
+  return {page, id: +id, message: +message};
+}
+const show = guard(async () => {
+  const {page, id, message} = route(), chatting = page === "chat";
+  $("main").classList.toggle("reading", chatting);
+  $("home").hidden = chatting;
+  $("chat").hidden = !chatting;
+  $(chatting ? "nav-chat" : "nav-home").setAttribute("aria-current", "page");
+  $(chatting ? "nav-home" : "nav-chat").removeAttribute("aria-current");
+  $("nav-chat").href = chat.id ? `#/chat/${chat.id}` : "#/chat";
+  if (!chatting) return;
+  drawFriends();
+  if (id) await openChat(id, message);
+});
+addEventListener("hashchange", show);
+guard(async () => { await load(); await show(); })();
+</script>
+</body>
+</html>
